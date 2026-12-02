@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cenzc — Social, Reels & Music</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #070b14;
+      color: #f8fafc;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    /* Animated Snake Rings Background */
+    .snake-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .snake-ring {
+      position: absolute;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #8a2be2, #fe2c55);
+      animation: spinRing var(--speed, 7s) linear infinite;
+      opacity: 0.55;
+    }
+
+    .snake-ring::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: #070b14;
+    }
+
+    .ring-1 { width: 250px; height: 250px; top: -60px; left: -50px; --speed: 5s; }
+    .ring-2 { width: 320px; height: 320px; bottom: -80px; right: -60px; --speed: 8s; }
+    .ring-3 { width: 170px; height: 170px; top: 14%; right: 6%; --speed: 4.5s; }
+
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes rainbowText {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .phone-frame {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      height: 100vh;
+      max-height: 860px;
+      background-color: #0b101d;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .cenzc-wordmark {
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      background: linear-gradient(90deg, #fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #c084fc);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: rainbowText 4s linear infinite;
+    }
+
+    /* ==================== 1. LOGIN SCREEN ==================== */
+    #login-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 24px 22px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(254, 44, 85, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(37, 244, 238, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(0, 245, 160, 0.2), transparent 50%),
+        #0b101d;
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .logo-ring-wrap {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      padding: 4px;
+      background: conic-gradient(#fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #8a2be2, #fe2c55);
+      animation: spinRing 4s linear infinite;
+    }
+
+    .logo-ring-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0b101d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #131b2e;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(254, 44, 85, 0.28), rgba(37, 244, 238, 0.25));
+      color: #ffffff;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field-box {
+      display: flex;
+      align-items: center;
+      background: #131b2e;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 0 12px;
+    }
+
+    .field-box:focus-within {
+      border-color: #25f4ee;
+    }
+
+    .prefix-code {
+      color: #00f5a0;
+      font-weight: 700;
+      font-size: 14px;
+      padding-right: 8px;
+      margin-right: 8px;
+      border-right: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .field-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 14px;
+      padding: 11px 0;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: #25f4ee;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .error-banner {
+      color: #fb7185;
+      font-size: 12.5px;
+      text-align: center;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #fe2c55, #ff8a00, #25f4ee, #00f5a0);
+      background-size: 200% auto;
+      color: #070b14;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      animation: rainbowText 5s linear infinite;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 16px 0;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .divider::before, .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .divider span {
+      padding: 0 10px;
+    }
+
+    .oauth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .oauth-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px;
+      border-radius: 12px;
+      background: #131b2e;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==================== 2. APP SCREEN ==================== */
+    #app-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #0b101d;
+    }
+
+    .top-bar {
+      height: 54px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #101729;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: conic-gradient(#fe2c55, #ff8a00, #00f5a0, #25f4ee, #fe2c55);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .brand-badge-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 6px;
+      background: #0b101d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      width: 170px;
+      background: #172138;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      overflow: hidden;
+      z-index: 50;
+    }
+
+    .dropdown-option {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 15px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .red-dot {
+      position: absolute;
+      top: 5px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fe2c55;
+    }
+
+    .tab-panel {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 16px;
+    }
+
+    /* Stories */
+    .stories-row {
+      display: flex;
+      gap: 12px;
+      padding: 12px 14px;
+      overflow-x: auto;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .story-card {
+      width: 66px;
+      flex-shrink: 0;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .story-ring {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto;
+      border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(#fe2c55, #ff8a00, #ffe600, #00f5a0, #25f4ee, #fe2c55);
+    }
+
+    .story-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #0b101d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+    }
+
+    .story-name {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Composer */
+    .composer-card {
+      margin: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(254, 44, 85, 0.16), rgba(37, 244, 238, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .composer-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-input {
+      flex: 1;
+      background: #131b2e;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 9px 14px;
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .composer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .publish-btn {
+      background: linear-gradient(90deg, #fe2c55, #ff8a00);
+      border: none;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    /* Feed Post Cards */
+    .post-card {
+      margin: 12px;
+      border-radius: 16px;
+      background: #131b2e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .post-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: #0b101d;
+    }
+
+    .song-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(37, 244, 238, 0.12);
+      font-size: 12px;
+    }
+
+    .play-pill {
+      background: #25f4ee;
+      color: #0b101d;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .post-visual {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffffff;
+    }
+
+    .post-footer {
+      padding: 10px 12px 12px;
+      font-size: 13px;
+    }
+
+    .action-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .action-bar span {
+      cursor: pointer;
+    }
+
+    .comment-list {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .comment-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* ==================== TIKTOK + INSTAGRAM REELS ==================== */
+    .reel-bar {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #101729;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .reels-feed {
+      height: calc(100% - 48px);
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      background: #000000;
+    }
+
+    .reel-item {
+      position: relative;
+      height: 100%;
+      scroll-snap-align: start;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #090d16;
+    }
+
+    .reel-tabs-top {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      padding: 10px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.75), transparent);
+    }
+
+    .reel-tab-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding-bottom: 3px;
+      border-bottom: 2px solid transparent;
+    }
+
+    .reel-tab-btn.active {
+      color: #ffffff;
+      border-bottom-color: #25f4ee;
+    }
+
+    .reel-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      z-index: 1;
+    }
+
+    .reel-bottom-ui {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 14px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.88) 15%, transparent);
+      pointer-events: none;
+    }
+
+    .reel-info {
+      max-width: 75%;
+      pointer-events: auto;
+    }
+
+    .reel-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .rail-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .rail-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .vinyl {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: conic-gradient(#111, #fe2c55, #25f4ee, #111);
+      border: 4px solid #1e293b;
+      animation: spinDisc 4s linear infinite;
+    }
+
+    /* Songs Tab */
+    .music-wrap {
+      padding: 14px;
+    }
+
+    .song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      background: #131b2e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      height: 56px;
+      background: #101729;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #25f4ee;
+    }
+
+    /* Story Modal */
+    .story-modal {
+      position: absolute;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(155deg, #3b0764, #0b101d 55%, #064e3b);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Snake Rings -->
+  <div class="snake-stage">
+    <div class="snake-ring ring-1"></div>
+    <div class="snake-ring ring-2"></div>
+    <div class="snake-ring ring-3"></div>
+  </div>
+
+  <div class="phone-frame">
+
+    <!-- ==================== 1. LOGIN SCREEN ==================== -->
+    <div id="login-screen">
+      <div class="login-header">
+        <div class="logo-ring-wrap">
+          <div class="logo-ring-core">
+            <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+              <path d="M29 11.5C27 8.8 23.8 7 20 7C13.4 7 8 12.4 8 19C8 25.6 13.4 31 20 31C23.8 31 27 29.2 29 26.5" stroke="#25f4ee" stroke-width="4.2" stroke-linecap="round"/>
+              <circle cx="28" cy="19" r="3.5" fill="#fe2c55"/>
+            </svg>
+          </div>
+        </div>
+        <h1 class="cenzc-wordmark" style="font-size: 2rem;">cenzc</h1>
+        <p style="font-size: 12.5px; color: #cbd5e1; margin-top: 4px;">TikTok & Instagram Reels • Stories • Music</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-email">Email</button>
+        <button type="button" class="auth-tab" id="tab-phone">Phone Number</button>
+      </div>
+
+      <form id="login-form" novalidate>
+        <div class="field-group" id="group-email">
+          <label for="input-email">Email Address</label>
+          <div class="field-box">
+            <input type="email" id="input-email" value="alex@cenzc.com" placeholder="you@cenzc.com" />
+          </div>
+        </div>
+
+        <div class="field-group hidden" id="group-phone">
+          <label for="input-phone">Phone Number</label>
+          <div class="field-box">
+            <span class="prefix-code">+254</span>
+            <input type="tel" id="input-phone" placeholder="712 345 678" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-pass" id="label-pass">Password</label>
+          <div class="field-box">
+            <input type="password" id="input-pass" value="cenzc2026" placeholder="Enter password" />
+            <button type="button" class="toggle-btn" id="btn-toggle-pass">Show</button>
+          </div>
+        </div>
+
+        <div class="error-banner" id="login-error">Please enter your login details.</div>
+
+        <button type="button" id="btn-enter-cenzc" class="submit-btn">Enter cenzc</button>
+      </form>
+
+      <div class="divider"><span>OR CONTINUE WITH</span></div>
+
+      <div class="oauth-grid">
+        <button type="button" id="btn-oauth-google" class="oauth-btn">
+          <span style="color:#ea4335;font-weight:900;">G</span> Google
+        </button>
+        <button type="button" id="btn-oauth-github" class="oauth-btn">
+          <span>⌘</span> GitHub
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== 2. MAIN APP SCREEN ==================== -->
+    <div id="app-screen" class="hidden">
+      <header class="top-bar">
+        <div class="brand-row" onclick="toggleFeedMenu()">
+          <div class="brand-badge">
+            <div class="brand-badge-inner">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M18 7.5C16.8 5.8 14.8 4.8 12.5 4.8C8.3 4.8 5 8.2 5 12.4C5 16.6 8.3 20 12.5 20C14.8 20 16.8 18.9 18 17.2" stroke="#25f4ee" strok
